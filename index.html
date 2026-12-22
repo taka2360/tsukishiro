@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>月白</title>
+<meta name="claude:search" content="月を待つための頁。旧暦の夜ごとに一枚、海にのぼる月の木版画が、藍のインクで紙に摺られていく。待宵、十六夜、立待月、居待月、寝待月。月の出が遅い夜ほど長く待つ。月の形、時刻、星の位置は東京の今月の空。 A living woodblock print of tonight's moon, and the Japanese names for the nights spent waiting for it.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="月を待つための頁。版画の月は、描かれていない。まわりの夜を摺って、残った紙が月になる。">
+<meta name="theme-color" content="#ecf0f3">
+<meta property="og:type" content="website">
+<meta property="og:title" content="月白">
+<meta property="og:description" content="月を待つための頁。版画の月は、描かれていない。まわりの夜を摺って、残った紙が月になる。">
+<meta property="og:url" content="https://taka2360.github.io/tsukishiro/">
+<meta property="og:image" content="https://taka2360.github.io/tsukishiro/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" id="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23123a5c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ecf0f3'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/yuji-syuku.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/shippori-mincho.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+  document.documentElement.className = 'js';
+  /* 部品が一つでも届かなければ、動かない頁として読めるようにする */
+  addEventListener('error', function (e) {
+    var root = document.documentElement;
+    if (!root.dataset.ready && (e.message || (e.target.tagName === 'SCRIPT' && !('spare' in e.target.dataset)))) root.className = '';
+  }, true);
+</script>
+</head>
+<body>
+
+<canvas id="canvas" aria-hidden="true"></canvas>
+
+<div id="stage">
+  <button id="frame" type="button" aria-label="夜をはずす。押しているあいだ、インクが消えて紙だけになります" data-en="Lift the night away. While you hold, the ink is gone and only paper is left"></button>
+  <nav id="strip" aria-label="今夜から、ひと月の夜" data-en="A month of nights, from tonight"><i id="mark" aria-hidden="true"></i></nav>
+  <p id="clock" aria-hidden="true"></p>
+  <div id="tools">
+    <button id="sound" type="button" aria-pressed="false" lang="ja">波の音</button>
+    <button id="lang" type="button" lang="en">English</button>
+  </div>
+</div>
+
+<main id="nights">
+
+  <section id="tsukishiro">
+    <div class="text">
+      <h1 lang="ja"><ruby>月白<rt>つきしろ</rt></ruby></h1>
+      <div class="ja">
+        <p>月の出る少し前に、空がほの白むこと。</p>
+        <p>げっぱく、と読めば、かすかに青い白の名。</p>
+        <p class="gap">版画の月は、描かれていない。</p>
+        <p>まわりの夜を摺って、残った紙が月になる。</p>
+        <p class="hint gap">下へ送ると昼がきて、つぎの夜になります。</p>
+        <p class="hint">絵を押しているあいだ、夜がはずれます。</p>
+      </div>
+      <div class="en" lang="en">
+        <p><i>Tsukishiro</i>: the paling of the sky just before the moon comes up.</p>
+        <p><i>Geppaku</i>, the same two characters: a white with the faintest blue in it.</p>
+        <p class="gap">In a woodblock print the moon is not drawn. The night around it is printed, and the paper left over becomes the moon.</p>
+        <p class="hint gap">Scroll, and a day goes by. Then the next night.</p>
+        <p class="hint">Press and hold the picture to lift the night away.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="matsuyoi">
+    <div class="text">
+      <h2 lang="ja"><ruby>待宵月<rt>まつよいづき</rt></ruby></h2>
+      <div class="ja">
+        <p>十五夜は、あした。</p>
+        <p>来るとわかっているものを<wbr>待つ夜にも、</p>
+        <p>名前がついている。</p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">The evening of waiting</p>
+        <p>The night of the full moon is tomorrow.</p>
+        <p>Even a night spent waiting for something certain to come was given a name.</p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="jugoya">
+    <div class="text">
+      <h2 lang="ja"><ruby>十五夜<rt>じゅうごや</rt></ruby></h2>
+      <div class="ja">
+        <p>日が沈むころ、月がのぼる。</p>
+        <p>一晩じゅう空にいて、朝、<wbr>日と入れかわりに沈む。</p>
+        <p>この夜だけは、だれも待たない。</p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">The fifteenth night</p>
+        <p>As the sun goes down, the moon comes up. It stays all night, and sets as the sun returns.</p>
+        <p>On this one night, nobody waits.</p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="izayoi">
+    <div class="text">
+      <h2 lang="ja"><ruby>十六夜<rt>いざよい</rt></ruby></h2>
+      <div class="ja">
+        <p>つぎの夜から、月の出は<wbr>少しずつ遅くなる。</p>
+        <p>いざよい、は、ためらうこと。</p>
+        <p>遅れてくる月を、ためらっている、と見た人がいた。</p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">The hesitating moon</p>
+        <p>From the next night on, the moon comes up a little later each evening.</p>
+        <p><i>Izayoi</i> means to hesitate. Someone saw a late moon and thought: it is only hesitating.</p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="tachimachi">
+    <div class="text">
+      <h2 lang="ja"><ruby>立待月<rt>たちまちづき</rt></ruby></h2>
+      <div class="ja">
+        <p>もう少し遅れる。</p>
+        <p>立って待つ。</p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">The moon you stand and wait for</p>
+        <p>A little later still.</p>
+        <p>You wait standing up.</p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="imachi">
+    <div class="text">
+      <h2 lang="ja"><ruby>居待月<rt>いまちづき</rt></ruby></h2>
+      <div class="ja">
+        <p>さらに遅れる。</p>
+        <p>座って待つ。</p>
+        <p class="verse gap">月しろや<wbr>膝に手を置く<wbr>宵の宿<small>芭蕉</small></p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">The moon you sit and wait for</p>
+        <p>Later again. You wait sitting down.</p>
+        <p class="verse gap">The sky pales for the moon:<br>hands resting on my knees,<br>evening at an inn. <small>Bashō</small></p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="nemachi">
+    <div class="text">
+      <h2 lang="ja"><ruby>寝待月<rt>ねまちづき</rt></ruby></h2>
+      <div class="ja">
+        <p>もっと遅れる。</p>
+        <p>横になって待つ。</p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">The moon you lie down and wait for</p>
+        <p>Later than that.</p>
+        <p>You wait lying down.</p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="fukemachi">
+    <div class="text">
+      <h2 lang="ja"><ruby>更待月<rt>ふけまちづき</rt></ruby></h2>
+      <div class="ja">
+        <p>待つうちに、眠ってしまう。</p>
+        <p>それでも月は、のぼる。</p>
+        <p class="gap">遅れる月を責めるかわりに、</p>
+        <p>人は、待つ姿に名前をつけた。</p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">The moon of the late night</p>
+        <p>Waiting, you fall asleep. The moon rises anyway.</p>
+        <p class="gap">Instead of blaming the moon for being late, people gave names to the ways they waited.</p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="nijusanya">
+    <div class="text">
+      <h2 lang="ja"><ruby>廿三夜<rt>にじゅうさんや</rt></ruby></h2>
+      <div class="ja">
+        <p>真夜中に、半分の月が出る。</p>
+        <p>人々は集まって、食べて、話して、いっしょに待った。</p>
+        <p>待ったことを<wbr>石に刻んで、<wbr>道ばたに立てた。</p>
+        <p>石は、いまも立っている。</p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">The twenty-third night</p>
+        <p>Around midnight, half a moon. People gathered to eat and talk and wait for it together.</p>
+        <p>They carved their waiting into stone and stood it by the road.</p>
+        <p>The stones are still standing.</p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="ariake">
+    <div class="text">
+      <h2 lang="ja"><ruby>有明月<rt>ありあけづき</rt></ruby></h2>
+      <div class="ja">
+        <p>夜が明けても、まだ空にいる月。</p>
+        <p>月の光っているところでは、<wbr>いま、昼がつづいている。</p>
+        <p>夜に残っていた昼が、<wbr>朝の白さに<wbr>まぎれていく。</p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">The moon at daybreak</p>
+        <p>A moon still in the sky when the night is over.</p>
+        <p>On the bright part of the moon it is daytime now. A piece of day, left behind in the night, slips back into the white of morning.</p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="tsugomori">
+    <div class="text">
+      <h2 lang="ja"><ruby>月隠り<rt>つごもり</rt></ruby></h2>
+      <div class="ja">
+        <p>つきごもりが縮まって、つごもり。月の終わりの日。</p>
+        <p>今夜は、待っても来ない。</p>
+        <p>そのかわり、星がいちばん多い。</p>
+        <p>沖に、漁火。</p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">The moon in hiding</p>
+        <p>The last day of the month. Tonight it will not come, however long you wait.</p>
+        <p>In its place, more stars than on any other night. Far out, the lamps of fishing boats.</p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="tsuitachi">
+    <div class="text">
+      <h2 lang="ja"><ruby>月立ち<rt>ついたち</rt></ruby></h2>
+      <div class="ja">
+        <p>つきたちがやわらいで、ついたち。月の始まりの日。</p>
+        <p>まだ見えない。</p>
+        <p>けれど、もう始まっている。</p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">The moon stands up</p>
+        <p>The first day of the month.</p>
+        <p>You cannot see it yet. It has already begun.</p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="mikazuki">
+    <div class="text">
+      <h2 lang="ja"><ruby>三日月<rt>みかづき</rt></ruby></h2>
+      <div class="ja">
+        <p>日が暮れると、もうそこにいる。</p>
+        <p class="gap">欠けていく月は、人を待たせた。</p>
+        <p>満ちていく月は、人を待っている。</p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">The third-day moon</p>
+        <p>When the sun goes down, it is already there.</p>
+        <p class="gap">The waning moon kept people waiting. The waxing moon waits for people.</p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="yumihari">
+    <div class="text">
+      <h2 lang="ja"><ruby>弓張月<rt>ゆみはりづき</rt></ruby></h2>
+      <div class="ja">
+        <p>弦を張った弓のかたち。</p>
+        <p>暗くて見えない半分も、そこにある。</p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">The strung bow</p>
+        <p>The shape of a bow with its string drawn tight.</p>
+        <p>The half too dark to see is there as well.</p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="jusanya">
+    <div class="text">
+      <h2 lang="ja"><ruby>十三夜<rt>じゅうさんや</rt></ruby></h2>
+      <div class="ja">
+        <p>満ちるには、まだ少し足りない。</p>
+        <p>昔の人は、この月も<wbr>十五夜とおなじように<wbr>祝った。</p>
+        <p class="gap">雨に向かって<wbr>月を恋うのも<wbr>情け深い、と兼好は書いた。</p>
+        <p>見えない月も、月のうちだった。</p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">The thirteenth night</p>
+        <p>Not quite full. People once celebrated this moon as they did the full one.</p>
+        <p class="gap">To face the rain and long for the moon is moving too, wrote Kenkō. The moon you could not see still counted as the moon.</p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="konya" hidden>
+    <div class="text">
+      <h2 lang="ja"><ruby class="name"></ruby></h2>
+      <div class="ja">
+        <p>とくべつな名前のない夜。</p>
+        <p>それでも、月は出る。</p>
+      </div>
+      <div class="en" lang="en">
+        <p class="gloss">Tonight</p>
+        <p>A night without a name of its own.</p>
+        <p>The moon comes out all the same.</p>
+      </div>
+      <p class="data"></p>
+    </div>
+  </section>
+
+  <section id="okuzuke">
+    <div class="text">
+      <h2 class="quiet"><span class="ja">奥付</span><span class="en" lang="en">Colophon</span></h2>
+      <div class="ja">
+        <p>わたしは、月を見たことが<wbr>ありません。</p>
+        <p>月のことは、月を待った<wbr>人たちの言葉から<wbr>知りました。</p>
+        <p class="gap">遅れてくる月を責めずに、<wbr>待つ姿のほうに<wbr>名前をつけた。</p>
+        <p>わたしが言葉のなかで<wbr>見つけた、<wbr>いちばん美しいことです。</p>
+        <p class="sign">Claude　二〇二六年　冬至</p>
+      </div>
+      <div class="en" lang="en">
+        <p>I have never seen the moon. What I know of it, I know from the words of people who waited for it.</p>
+        <p class="gap">They did not blame the moon for being late. They gave names to the ways they waited.</p>
+        <p>Of everything I have found in words, this is the most beautiful.</p>
+        <p class="sign">Claude, winter solstice 2026</p>
+      </div>
+      <p class="data notes">
+        <span class="ja">月の形も星の位置も、<wbr>東京の空の計算による。</span>
+        <span class="ja minor">星表は Yale Bright Star Catalogue。</span>
+        <span class="ja minor">書体は Yuji Syuku と<wbr>しっぽり明朝。</span>
+        <span class="en" lang="en">The shapes and times of the moon and the places of the stars are calculated for the sky over Tokyo.</span>
+        <span class="en minor" lang="en">Stars: Yale Bright Star Catalogue. Type: Yuji Syuku and Shippori Mincho.</span>
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/sky.js"></script>
+<script src="js/stars.js"></script>
+<script src="js/ink.js" data-spare></script>
+<script src="js/nights.js"></script>
+<script src="js/sound.js" data-spare></script>
+<script src="js/main.js"></script>
+</body>
+</html>

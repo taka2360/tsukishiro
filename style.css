@@ -1,0 +1,299 @@
+/* 月白 — 紙と、その余白の組み */
+
+@font-face {
+  font-family: "Yuji Syuku";
+  src: url("fonts/yuji-syuku.woff2") format("woff2");
+  font-display: block;
+}
+@font-face {
+  font-family: "Shippori Mincho";
+  src: url("fonts/shippori-mincho.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: only light;
+  --paper: #ecf0f3;              /* 月白。ink.js の PAPER と同じ色 */
+  --ink: #18202f;
+  --faint: #4f5a6b;
+  --shu: #c8402a;
+
+  --m: clamp(16px, 3.6vw, 56px);
+  --top: calc(clamp(16px, 4.6svh, 46px) + env(safe-area-inset-top, 0px));
+  --side: clamp(292px, 25vw, 372px);
+  --strip: 28px;
+  --gap: 16px;
+  --foot: calc(clamp(18px, 4svh, 40px) + env(safe-area-inset-bottom, 0px));
+  --body: clamp(15px, 1.02vw + 2px, 18px);
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--paper); scroll-behavior: auto; }
+.js { scroll-snap-type: y mandatory; scrollbar-width: none; }
+.js::-webkit-scrollbar { display: none; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--body)/2.12 "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  line-break: strict;
+  overflow-x: clip;
+}
+
+#canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100lvh;
+  background: var(--paper);
+}
+
+/* ---- 版の位置 ---- */
+
+#stage { position: fixed; inset: 0; height: 100svh; pointer-events: none; z-index: 1; }
+#stage > * { position: absolute; pointer-events: auto; }
+
+#frame {
+  left: calc(var(--m) + env(safe-area-inset-left, 0px));
+  top: var(--top);
+  right: calc(var(--m) * .55 + var(--side) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--foot) + var(--strip) + var(--gap));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: default;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#strip {
+  left: calc(var(--m) + env(safe-area-inset-left, 0px));
+  right: calc(var(--m) * .55 + var(--side) + env(safe-area-inset-right, 0px));
+  bottom: var(--foot);
+  height: var(--strip);
+}
+#strip a { position: absolute; top: -8px; bottom: -12px; }
+#mark {
+  position: absolute;
+  top: calc(100% + 5px);
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--shu);
+  opacity: 0;
+  transition: left .9s cubic-bezier(.3, 0, .1, 1), opacity .5s;
+}
+
+:focus-visible { outline: 2px solid var(--shu); outline-offset: 4px; }
+#frame:focus-visible { outline-offset: 6px; }
+
+#clock {
+  right: calc(var(--m) + env(safe-area-inset-right, 0px));
+  bottom: var(--foot);
+  margin: 0;
+  height: var(--strip);
+  line-height: var(--strip);
+  font-size: 14px;
+  letter-spacing: .06em;
+  color: var(--ink);
+}
+#tools {
+  left: calc(100% - var(--m) * .55 - var(--side) - env(safe-area-inset-right, 0px) + 22px);
+  bottom: var(--foot);
+  height: var(--strip);
+  display: flex;
+  gap: 2px;
+}
+#tools button {
+  position: relative;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font: inherit;
+  font-size: 13px;
+  line-height: var(--strip);
+  letter-spacing: .04em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#tools button::before { content: ""; position: absolute; inset: -8px 0; }
+#tools button::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform .4s cubic-bezier(.2, 0, 0, 1);
+}
+#tools button[aria-pressed="true"] { color: var(--ink); }
+#tools button[aria-pressed="true"]::after { transform: none; }
+@media (hover: hover) { #tools button:hover { color: var(--ink); } #tools button:hover::after { transform: none; } }
+
+/* ---- 文 ---- */
+
+.js section { height: 100vh; height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; }
+
+.text {
+  position: fixed;
+  z-index: 1;
+  top: var(--top);
+  right: calc(var(--m) + env(safe-area-inset-right, 0px));
+  height: calc(100svh - var(--top) - var(--foot) - var(--strip) - var(--gap));
+  max-width: calc(var(--side) - var(--m) * .45 - 14px);
+  writing-mode: vertical-rl;
+  letter-spacing: .08em;
+  pointer-events: none;
+  /* 折り返しは意味の切れ目(<wbr> と読点)だけ。--k と --l は、狭い画面で main.js が詰める */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-size: calc(var(--body) * var(--k, 1));
+  line-height: calc(2.12 * var(--l, 1));
+}
+.js .text { opacity: 0; transition: opacity .55s ease-out; }
+.js .is-on .text { opacity: 1; transition: opacity 1.5s ease .5s; }
+.is-on .text { pointer-events: auto; }
+
+h1, h2, p { margin: 0; font-weight: 400; }
+h1, h2 {
+  font-size: 1.62em;
+  line-height: 1.5;
+  letter-spacing: .16em;
+  margin-block-end: 1.05rem;
+}
+rt { font-size: .42em; letter-spacing: .12em; color: var(--faint); }
+.name { ruby-align: center; }
+.quiet { font-size: 1em; color: var(--faint); }
+
+.gap { margin-block-start: .95em; }
+.hint, .data { font-size: 13px; line-height: 1.95; letter-spacing: .06em; color: var(--faint); }
+.hint.gap { margin-block-start: 1.5em; }
+.verse { letter-spacing: .12em; }
+.verse small { font-size: 13px; color: var(--faint); margin-inline-start: 1.8em; }
+.sign { margin-block-start: 1.1em; text-align: end; font-size: 14px; }
+.data { margin-block-start: 1.5em; text-align: end; }
+.notes { font-size: 12.5px; }
+
+.ja { display: block; }
+.en { display: none; }
+.is-en .ja { display: none; }
+.is-en .en { display: block; }
+
+/* 英語は横に組む */
+.is-en .text {
+  writing-mode: horizontal-tb;
+  width: calc(var(--side) - var(--m) * .45 - 22px);
+  font-size: calc(16px * var(--k, 1));
+  line-height: calc(1.68 * var(--l, 1));
+  letter-spacing: 0;
+  text-align: start;
+  word-break: normal;
+  text-wrap: pretty;
+}
+.is-en h1, .is-en h2 { font-size: 28px; line-height: 1.3; margin-block-end: .5rem; }
+.is-en rt { display: none; }
+.is-en .quiet { font-size: 16px; letter-spacing: 0; }
+.is-en .en p + p { margin-block-start: .85em; }
+.is-en .en .gap { margin-block-start: 1.7em; }
+.is-en .gloss { color: var(--faint); font-style: normal; }
+.is-en .en .gloss + p { margin-block-start: 1.5em; }
+.is-en .data { text-align: start; margin-block-start: 1.9em; letter-spacing: 0; line-height: 1.7; }
+.is-en .hint { letter-spacing: 0; line-height: 1.6; }
+.is-en .en .hint + .hint { margin-block-start: .4em; }
+.is-en .sign { text-align: start; }
+.is-en .verse small { margin-inline-start: .6em; }
+
+/* ---- 縦長の画面では、絵の下に文を置く ---- */
+
+@media (max-aspect-ratio: 1/1), (max-width: 819px) and (max-aspect-ratio: 5/4) {
+  :root {
+    --m: clamp(16px, 4.4vw, 44px);
+    --top: calc(clamp(14px, 2.4svh, 28px) + env(safe-area-inset-top, 0px));
+    --strip: clamp(17px, 2.4svh, 26px);
+    --gap: 11px;
+    --words: clamp(264px, 36.5svh, 400px);
+    --foot: clamp(10px, 1.6svh, 22px);
+    --body: clamp(14.5px, 1.1vw + 10.6px, 18px);
+  }
+  .is-en { --words: clamp(300px, 38svh, 400px); }
+  #frame { right: var(--m); bottom: calc(var(--words) + var(--strip) + var(--gap) + 16px + env(safe-area-inset-bottom, 0px)); }
+  #strip { right: var(--m); bottom: calc(var(--words) + 16px + env(safe-area-inset-bottom, 0px)); }
+  #clock { right: var(--m); bottom: calc(var(--foot) + env(safe-area-inset-bottom, 0px)); height: 30px; line-height: 30px; font-size: 13.5px; }
+  #tools { left: calc(var(--m) - 8px); bottom: calc(var(--foot) + env(safe-area-inset-bottom, 0px)); height: 30px; }
+  #tools button { line-height: 30px; }
+  .text {
+    top: auto;
+    right: var(--m);
+    bottom: calc(var(--foot) + 38px + env(safe-area-inset-bottom, 0px));
+    height: calc(var(--words) - var(--foot) - 38px - 8px);
+    max-width: calc(100vw - var(--m) * 2);
+    line-height: calc(1.95 * var(--l, 1));
+    letter-spacing: .05em;
+  }
+  .verse small { display: block; margin: 0; text-align: end; }
+  h1, h2 { margin-block-end: .5rem; font-size: 1.5em; }
+  .hint, .data { font-size: 12.5px; line-height: 1.75; }
+  .hint { font-size: 12px; }
+  .gap { margin-block-start: .5em; }
+  .hint.gap { margin-block-start: .8em; }
+  .data { margin-block-start: .9em; }
+  .is-en .text { width: auto; left: var(--m); max-width: 34em; font-size: calc(15px * var(--k, 1)); line-height: calc(1.55 * var(--l, 1)); }
+  .is-en .verse small { display: inline; margin-inline-start: .6em; }
+  .is-en h1, .is-en h2 { font-size: 24px; margin-block-end: .1rem; }
+  .is-en .en p + p { margin-block-start: .55em; }
+  .is-en .en .gap, .is-en .en .gloss + p { margin-block-start: .8em; }
+  .is-en .data { margin-block-start: .9em; }
+}
+
+/* とても小さい画面では、奥付の書誌を省く(README にもある) */
+@media (max-height: 700px) and (max-width: 819px), (max-height: 460px) { .minor { display: none !important; } }
+
+/* 横にした電話 */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  :root { --body: 13.5px; --side: 300px; --strip: 18px; --gap: 10px; --top: calc(14px + env(safe-area-inset-top, 0px)); --foot: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .text { line-height: calc(1.8 * var(--l, 1)); letter-spacing: .04em; }
+  .hint, .data { font-size: 11.5px; line-height: 1.6; }
+  h1, h2 { margin-block-end: .4rem; font-size: 1.45em; }
+  .gap { margin-block-start: .4em; }
+  .data { margin-block-start: .7em; }
+  #clock, #tools button { font-size: 12px; }
+  .is-en .text { font-size: calc(13.5px * var(--k, 1)); line-height: calc(1.5 * var(--l, 1)); }
+}
+
+/* ---- 摺れない環境 ---- */
+
+.is-plain #canvas { display: none; }
+.is-plain #frame { background: url("print.jpg") 38% 50% / cover; transition: opacity .8s; }
+.is-plain.is-lifted #frame { opacity: 0; }
+.is-plain #strip { background: #123a5c; }
+.is-plain #strip svg { display: block; width: 100%; height: 100%; }
+
+/* スクリプトが動かないときは、上に絵を一枚置き、夜を順に読む */
+html:not(.js) #canvas, html:not(.js) #strip, html:not(.js) #tools, html:not(.js) #clock { display: none; }
+html:not(.js) #stage { position: relative; inset: auto; height: auto; }
+html:not(.js) #frame { position: static; display: block; width: min(100% - 2 * var(--m), 960px); aspect-ratio: 4 / 3; max-height: 80vh; margin: var(--top) auto 0; background: url("print.jpg") 38% 50% / cover; }
+html:not(.js) main { display: flex; flex-wrap: wrap; flex-direction: row-reverse; gap: 4.5em 3.5em; justify-content: center; max-width: 1100px; margin: 0 auto; padding: 4em var(--m) 6em; }
+html:not(.js) .text { position: static; width: auto; max-width: none; height: 24em; }
+html:not(.js) .data:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01s !important; transition-delay: 0s !important; }
+}
